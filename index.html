@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CalcLink - 공학용 동적 수식 계산기 Pro (Independent Document Style)</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.js"></script>
+    <script src="https://unpkg.com/algebrite@1.4.0/dist/algebrite.bundle-for-browser.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/plotly.js-dist@2.24.1/plotly.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/nerdamer.core.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/Algebra.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/Calculus.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/Solve.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/Extra.js"></script>
+</head>
+
+<body>
+    <div class="doc-nav-container">
+        <div id="docTabs" class="doc-tabs"></div>
+        <button onclick="sessionManager.renameActiveSessionPrompt()" class="rename-doc-btn">✏️ 이름 변경</button>
+        <button onclick="sessionManager.addSessionPrompt()" class="add-doc-btn">+ 새 문서</button>
+    </div>
+
+    <div class="tab-nav">
+        <button class="tab-btn active" id="btn-formulaTab" onclick="switchTab('formulaTab')">1. 수식 정의</button>
+        <button class="tab-btn" id="btn-calcTab" onclick="switchTab('calcTab')">2. 변수 계산</button>
+        <button class="tab-btn" id="btn-matrixTab" onclick="switchTab('matrixTab')">3. 행렬 편집기</button>
+        <button class="tab-btn" id="btn-graphTab" onclick="switchTab('graphTab')">4. 그래프</button>
+        <button class="tab-btn" id="btn-historyTab" onclick="switchTab('historyTab')">5. 히스토리</button>
+        <button class="tab-btn" id="btn-helpTab" onclick="switchTab('helpTab')">📖 사용 설명서</button>
+    </div>
+
+    <div id="formulaTab" class="tab-content active">
+        <div class="card">
+            <h2>🛠️ 1. 수식 정의 및 저장</h2>
+            <p>수식을 입력하세요. 자주 쓰는 수식은 브라우저에 저장할 수 있습니다.</p>
+
+            <div class="input-group">
+                <textarea id="formulaInput" placeholder="수식 입력 (예: 엔터로 줄바꿈하여 입력)&#13;&#10;c = d + e&#13;&#10;a = b + c"
+                    oninput="renderMath()" onfocus="activeInput = this"
+                    style="flex-grow: 1; min-width: 200px; padding: 12px; font-size: 15px; border: 1px solid #ccc; border-radius: 6px; resize: vertical; min-height: 50px; font-family: sans-serif;"></textarea>
+                <button onclick="parseFormula()">수식 적용 ➡️</button>
+            </div>
+
+            <div class="input-group"
+                style="background: #f8f9fa; padding: 10px; border-radius: 6px; border: 1px solid #e9ecef;">
+                <select id="targetDocSelect" style="padding: 8px; font-size: 14px; flex: 1; max-width: 150px;"
+                    title="저장할 문서 선택"></select>
+
+                <input type="text" id="saveNameInput" placeholder="저장할 수식 이름"
+                    style="padding: 8px; font-size: 14px; flex: 1.5;">
+                <button onclick="saveFormula()"
+                    style="background-color: #28a745; padding: 8px 14px; font-size: 14px;">저장</button>
+
+                <select id="savedFormulasSelect" onchange="loadFormula()"
+                    style="padding: 8px; font-size: 14px; flex: 2; max-width: 250px;">
+                    <option value="">📂 현재 문서의 수식 불러오기...</option>
+                </select>
+                <button onclick="deleteFormula()"
+                    style="background-color: #dc3545; padding: 8px 14px; font-size: 14px;">삭제</button>
+            </div>
+
+            <div class="input-group"
+                style="background: #eef2f7; padding: 10px; border-radius: 6px; border: 1px dashed #007bff; margin-top: 10px;">
+                <span style="font-size: 14px; font-weight: bold; color: #007bff; margin-right: auto;">💾 문서 파일로
+                    백업/복구</span>
+
+                <input type="file" id="importSessionInput" accept=".calclink, .json" style="display: none;"
+                    onchange="importSession(event)">
+
+                <button onclick="document.getElementById('importSessionInput').click()"
+                    style="background-color: #ff9800; padding: 8px 14px; font-size: 14px;">
+                    📂 파일 열기 (.calclink)
+                </button>
+                <button onclick="exportSession()"
+                    style="background-color: #007bff; padding: 8px 14px; font-size: 14px;">
+                    💾 현재 문서 다운로드
+                </button>
+            </div>
+
+            <div id="keypadContainer" class="keypad" style="margin-top: 15px;">
+                <button id="shiftBtn" class="key-btn shift-toggle-btn" onclick="toggleShift()"
+                    title="Shift 기능을 켜고 끕니다">Shift</button>
+                <button id="angleModeBtn" class="key-btn mode-btn" onclick="toggleAngleMode()"
+                    title="클릭하여 디그리(°)와 라디안(rad)을 전환하세요">RAD</button>
+                <button class="key-btn operator" onclick="backspaceFormula()"
+                    style="background-color: #dc3545; color: white;" title="한 글자 지우기">⌫</button>
+
+                <button class="key-btn operator" onclick="insertText('+', 0)">+</button>
+                <button class="key-btn operator" onclick="insertText('-', 0)">-</button>
+                <button class="key-btn operator" onclick="insertText('*', 0)">*</button>
+                <button class="key-btn operator" onclick="insertText('/', 0)">/</button>
+                <button class="key-btn" onclick="insertText('(', 0)">(</button>
+                <button class="key-btn" onclick="insertText(')', 0)">)</button>
+                <button class="key-btn" onclick="insertText('pi', 0)">π</button>
+                <button class="key-btn" onclick="insertText('e', 0)">e</button>
+                <button class="key-btn" onclick="insertText('i', 0)" title="복소수 허수 단위">i</button>
+
+                <button class="key-btn operator" onclick="handleKeypadPress(this)" data-primary="^"
+                    data-primary-offset="0" data-secondary="!" data-secondary-offset="0">
+                    <span class="primary">^</span><span class="secondary">!</span>
+                </button>
+                <button class="key-btn" onclick="handleKeypadPress(this)" data-primary="sqrt()" data-primary-offset="-1"
+                    data-secondary="abs()" data-secondary-offset="-1">
+                    <span class="primary">√</span><span class="secondary">abs</span>
+                </button>
+                <button class="key-btn" onclick="handleKeypadPress(this)" data-primary="log()" data-primary-offset="-1"
+                    data-secondary="log10()" data-secondary-offset="-1">
+                    <span class="primary">ln</span><span class="secondary">log₁₀</span>
+                </button>
+                <button class="key-btn" onclick="handleKeypadPress(this)" data-primary="sin()" data-primary-offset="-1"
+                    data-secondary="asin()" data-secondary-offset="-1">
+                    <span class="primary">sin</span><span class="secondary">asin</span>
+                </button>
+                <button class="key-btn" onclick="handleKeypadPress(this)" data-primary="cos()" data-primary-offset="-1"
+                    data-secondary="acos()" data-secondary-offset="-1">
+                    <span class="primary">cos</span><span class="secondary">acos</span>
+                </button>
+                <button class="key-btn" onclick="handleKeypadPress(this)" data-primary="tan()" data-primary-offset="-1"
+                    data-secondary="atan()" data-secondary-offset="-1">
+                    <span class="primary">tan</span><span class="secondary">atan</span>
+                </button>
+            </div>
+
+            <div id="prettyFormula" class="math-display">
+                <span style="color: #adb5bd; font-size: 0.9em;">수식을 입력하면 여기에 미리보기가 나타납니다.</span>
+            </div>
+
+            <div class="advanced-math-container">
+                <div class="sub-tab-nav">
+                    <button class="sub-tab-btn active" onclick="changeMathCategory('algebra', this)">🧮 대수 및
+                        방정식</button>
+                    <button class="sub-tab-btn" onclick="changeMathCategory('calculus', this)">📈 미적분학</button>
+                    <button class="sub-tab-btn" onclick="changeMathCategory('matrix_stat', this)">📊 행렬 및 통계</button>
+                    <button class="sub-tab-btn" onclick="changeMathCategory('it_discrete', this)">💻 IT 및 이산수학</button>
+                </div>
+
+                <div class="math-action-bar">
+                    <select id="mathOperationSelect" class="math-select">
+                    </select>
+                    <button onclick="executeMathOperation()" class="execute-btn">🚀 선택한 연산 실행</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="calcTab" class="tab-content">
+        <div class="card">
+            <h2>🔢 2. 변수 입력 및 계산</h2>
+            <div id="calcTabFormulaDisplay" class="math-display"
+                style="min-height: 50px; margin-bottom: 15px; flex-direction: column; display: none;"></div>
+
+            <div class="input-group"
+                style="background: #eef2f7; padding: 15px; border-radius: 6px; margin-bottom: 15px; border: 1px dashed #adb5bd;">
+                <div id="excelMappingSection"
+                    style="display: none; background: #fff; border: 2px solid #007bff; padding: 15px; border-radius: 8px; margin-bottom: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+                    <h4 style="margin: 0 0 10px 0; color: #007bff;">📋 엑셀 열 - 계산기 변수 매핑 가이드</h4>
+                    <p style="font-size: 0.85em; color: #6c757d; margin-bottom: 12px;">업로드한 엑셀 파일의 열 헤더를
+                        계산기의 변수에 각각 연결해
+                        주세요.</p>
+                    <div id="mappingFields"
+                        style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 15px; background: #f8f9fa; padding: 12px; border-radius: 6px; border: 1px solid #dee2e6;">
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button onclick="executeMappedExcelCalculation()"
+                            style="background-color: #28a745; flex: 1; padding: 10px;">⚡ 매핑 완료 및 일괄 계산
+                            실행</button>
+                        <button onclick="document.getElementById('excelMappingSection').style.display='none';"
+                            style="background-color: #6c757d; padding: 10px 15px;">취소</button>
+                    </div>
+                </div>
+                <label style="color: #495057;"><b>📁 엑셀 데이터 다중 계산:</b></label>
+                <input type="file" id="excelInput" accept=".xlsx, .xls, .csv" onchange="importExcel(event)"
+                    style="flex: 1; background: white;">
+                <p style="font-size: 0.85em; color: #6c757d; margin: 5px 0 0 0; width: 100%;">
+                    💡 엑셀의 <b>첫 줄(헤더)</b>을 수식의 <b>변수명(예: x, y, a)</b>과 똑같이 맞추면 자동으로 매칭되어 일괄 계산됩니다.
+                </p>
+            </div>
+            <p>상수, 수식, 행렬을 넣거나 <b>단위(예: 5 cm, 10 m/s)</b>를 직접 조합해 넣을 수 있습니다.</p>
+
+            <div
+                style="display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; background: #eef2f7; padding: 8px; border-radius: 6px;">
+                <button class="key-btn" onclick="insertText('pi', 0)" style="padding: 4px 12px; font-weight: bold;"
+                    title="원주율 (Pi)">π</button>
+                <button class="key-btn" onclick="insertText('e', 0)" style="padding: 4px 12px; font-weight: bold;"
+                    title="자연상수 (Euler's number)">e</button>
+                <button class="key-btn" onclick="insertText('phi', 0)" style="padding: 4px 12px; font-weight: bold;"
+                    title="황금비 (Golden Ratio)">φ</button>
+
+                <button class="key-btn" onclick="insertText('speedOfLight', 0)"
+                    style="padding: 4px 10px; font-size: 13px;" title="빛의 속도 (c: 299,792,458 m/s)">c</button>
+                <button class="key-btn" onclick="insertText('gravitationConstant', 0)"
+                    style="padding: 4px 10px; font-size: 13px;" title="중력 상수 (G)">G</button>
+                <button class="key-btn" onclick="insertText('planckConstant', 0)"
+                    style="padding: 4px 10px; font-size: 13px;" title="플랑크 상수 (h)">h</button>
+                <button class="key-btn" onclick="insertText('avogadro', 0)" style="padding: 4px 10px; font-size: 13px;"
+                    title="아보가드로 수 (N_A)">N_A</button>
+                <button class="key-btn" onclick="insertText('gasConstant', 0)"
+                    style="padding: 4px 10px; font-size: 13px;" title="이상기체 상수 (R)">R</button>
+                <button class="key-btn" onclick="insertText('boltzmann', 0)" style="padding: 4px 10px; font-size: 13px;"
+                    title="볼츠만 상수 (k)">k</button>
+                <button class="key-btn" onclick="insertText('stefanBoltzmann', 0)"
+                    style="padding: 4px 10px; font-size: 13px;" title="슈테판-볼츠만 상수 (σ)">σ</button>
+
+                <span style="color: #6c757d; font-size: 0.8em; margin-left: 5px;">👈 클릭 시 정확한 값과 단위가 포함된 상수가 자동
+                    입력됩니다.</span>
+            </div>
+
+            <div id="variableInputs" class="input-group">
+                <span style="color: #dc3545; font-size: 0.9em;">(먼저 '1. 수식 정의' 탭에서 수식을 적용해주세요)</span>
+            </div>
+        </div>
+
+        <table id="resultTable" style="display: none;">
+            <thead id="tableHead"></thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+
+        <div class="btn-group">
+            <button class="export-btn" id="exportBtn" style="display: none;" onclick="exportMarkdown()">📝
+                마크다운 표
+                복사</button>
+            <button class="excel-btn" id="excelBtn" style="display: none;" onclick="exportExcel()">📊
+                엑셀(CSV)
+                다운로드</button>
+        </div>
+    </div>
+
+    <div id="matrixTab" class="tab-content">
+        <div class="card">
+            <h2>🧮 3. 시각적 행렬 편집기</h2>
+            <p>원하는 행렬 크기를 설정하고 숫자를 채운 뒤, 수식의 변수에 바로 적용하세요.</p>
+
+            <div class="input-group">
+                <label><b>행(Row):</b></label> <input type="number" id="matRow" value="2" min="1" max="5"
+                    style="width: 60px;">
+                <label><b>열(Col):</b></label> <input type="number" id="matCol" value="2" min="1" max="5"
+                    style="width: 60px;">
+                <button onclick="generateMatrixGrid()" style="background-color: #17a2b8;">그리드 생성</button>
+            </div>
+
+            <div id="matrixGridContainer" style="margin-top: 15px; overflow-x: auto;"></div>
+
+            <div class="input-group" style="margin-top: 15px; display: flex;" id="matrixApplyGroup">
+                <select id="matrixTargetVar" style="flex: 1;">
+                    <option value="">(먼저 수식을 적용하세요)</option>
+                </select>
+                <button onclick="applyMatrixToVar()" style="background-color: #28a745;">선택한 변수에 행렬
+                    적용하기</button>
+
+                <button onclick="insertMatrixToFormula()" style="background-color: #007bff; margin-left: 10px;">
+                    ✍️ 1번 탭(수식) 커서 위치에 삽입
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="graphTab" class="tab-content">
+        <div class="card">
+            <h2>📊 4. 그래프 시각화</h2>
+            <p>수식에 있는 <b>어떤 변수라도 축(X축)으로 선택</b>하여 함수 그래프를 즉석에서 그려냅니다. 선택되지 않은 나머지 변수들은 '변수 계산' 탭에 입력된 값이
+                적용됩니다.</p>
+
+            <div class="input-group"
+                style="background: #eef2f7; padding: 10px; border-radius: 6px; align-items: flex-start;">
+                <div style="display: flex; flex-direction: column; gap: 10px; width: 100%;">
+
+                    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        <label><b>X축(입력1):</b></label>
+                        <select id="graphTargetVar" style="width: 100px; font-weight: bold; color: #007bff;">
+                            <option value="">(적용 필요)</option>
+                        </select>
+
+                        <label style="margin-left: 10px;"><b>Y축(입력2, 3D용):</b></label>
+                        <select id="graphTargetVar2" style="width: 120px; font-weight: bold; color: #28a745;">
+                            <option value="">(없음 - 2D 모드)</option>
+                        </select>
+
+                        <label style="margin-left: 10px;"><b>결과(Z축):</b></label>
+                        <select id="graphTargetVarY" multiple
+                            style="width: 150px; height: 50px; font-weight: bold; color: #dc3545; vertical-align: middle;">
+                            <option value="">(적용 필요)</option>
+                        </select>
+                        <span style="font-size: 0.8em; color: #6c757d;">(Ctrl/Cmd로 다중 선택)</span>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        <label><b>X축 범위:</b></label>
+                        <input type="number" id="graphXMin" value="-10" style="width: 70px; padding: 6px;">
+                        <span>~</span>
+                        <input type="number" id="graphXMax" value="10" style="width: 70px; padding: 6px;">
+
+                        <label style="margin-left: 15px;"><b>Y축 범위(3D):</b></label>
+                        <input type="number" id="graphYMin" value="-10" style="width: 70px; padding: 6px;">
+                        <span>~</span>
+                        <input type="number" id="graphYMax" value="10" style="width: 70px; padding: 6px;">
+
+                        <button onclick="drawGraph()"
+                            style="background-color: #17a2b8; padding: 8px 16px; margin-left: auto;">📈 그래프
+                            그리기</button>
+                        <button onclick="downloadGraphImage()" style="background-color: #6f42c1; padding: 8px 16px;">📸
+                            이미지 저장</button>
+                    </div>
+
+                </div>
+            </div>
+            <div id="graphPlot"
+                style="width: 100%; height: 400px; margin-top: 15px; background: #fafafa; border-radius: 8px; border: 1px solid #e9ecef;">
+            </div>
+        </div>
+    </div>
+
+    <div id="historyTab" class="tab-content">
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <h2>📜 5. 세션 히스토리 로그</h2>
+                <button onclick="clearHistory()"
+                    style="background-color: #dc3545; padding: 6px 12px; font-size: 13px;">이력 전체 삭제</button>
+            </div>
+            <p>계산된 내역이 실시간으로 기록됩니다. 내역을 클릭하면 <b>해당 시점의 수식과 변수 상태로 즉시 복원</b>됩니다.</p>
+            <ul id="historyList" class="history-list">
+                <li style="color: #6c757d; font-size: 0.9em; text-align: center; padding: 15px; background: #f8f9fa;">
+                    아직
+                    계산 이력이 없습니다.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div id="helpTab" class="tab-content">
+        <div class="card">
+            <h2 style="color: #2c3e50;">📖 CalcLink 초보자 가이드</h2>
+            <p>CalcLink는 수식을 먼저 정의하고, 그에 맞는 변수를 나중에 입력해 결과값을 도출하는 <b>동적 수식 계산기</b>입니다. 처음 오신 분들을 위한 핵심 사용법을
+                안내합니다.</p>
+
+            <div
+                style="background: #eef2f7; padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 5px solid #007bff;">
+                <h3 style="margin-top: 0; color: #007bff;">🚀 핵심 3단계 요약</h3>
+                <ol style="margin-bottom: 0; line-height: 1.6;">
+                    <li><b>[1. 수식 정의] 탭:</b> 계산하고자 하는 수식을 입력하고 수식 적용 ➡️ 버튼을 누릅니다. 수식 입력창에서 엔터(Enter)를 치면 여러 줄의 수식을 동시에
+                        계산할 수 있습니다!
+                    </li>
+                    <li><b>[2. 변수 계산] 탭:</b> 수식에 사용된 변수(x, y) 입력창이 자동으로 생성됩니다. 값을 입력하고 <b>Enter</b>를
+                        누르세요.</li>
+                    <li><b>[4. 그래프] 탭:</b> 특정 변수의 변화에 따른 결과값을 눈으로 보고 싶다면 언제든 그래프를 그릴 수 있습니다.</li>
+                </ol>
+            </div>
+
+            <h3 style="border-bottom: 2px solid #dee2e6; padding-bottom: 5px;">💡 기능별 상세 설명</h3>
+
+            <ul style="line-height: 1.8; color: #495057;">
+                <li>
+                    <b>📄 다중 문서 시스템:</b> 화면 최상단의 <b>+ 새 문서</b>를 눌러 독립된 계산 환경을 여러 개 띄워놓고 작업할 수 있습니다.
+                    <b>💾 현재 문서 다운로드</b>로 파일을 저장하거나 불러오는 것도 가능합니다.
+                </li>
+                <li>
+                    <b>📐 공학/수학 연산:</b> <b>[1. 수식 정의]</b> 탭 하단의 다채로운 버튼을 활용해 방정식 풀이, 극한, 미분, 적분, 테일러
+                    급수, 라플라스 변환 등
+                    고급 기호 연산을 쉽게 수행할 수 있습니다.
+                </li>
+                <li>
+                    <b>📊 엑셀 다중 계산:</b> <b>[2. 변수 계산]</b> 탭에서 엑셀 파일을 업로드하면, 수식의 변수와 엑셀의 열을
+                    연결(Mapping)하여 수십, 수백 개의
+                    데이터를 한 번에 일괄 계산해 줍니다.
+                </li>
+                <li>
+                    <b>🧮 행렬 계산:</b> <b>[3. 행렬 편집기]</b> 탭에서 원하는 크기의 행렬을 만들고 숫자를 채운 뒤, 수식의 특정 변수(예: x)에
+                    바로 행렬을 쏙
+                    집어넣을 수 있습니다.
+                </li>
+                <li>
+                    <b>📈 2D / 3D 그래프:</b> <b>[4. 그래프]</b> 탭에서 변수가 1개면 2D 선 그래프를, 변수가 2개면 3D 곡면 그래프를
+                    그려냅니다. 범위를
+                    자유롭게 설정하고 이미지로 저장해 보세요.
+                </li>
+                <li>
+                    <b>📜 자동 백업 (히스토리):</b> <b>[5. 히스토리]</b> 탭에는 지금까지 계산한 모든 이력이 기록됩니다. 특정 내역을 클릭하면 그
+                    당시의 수식과 변수
+                    값으로 <b>타임머신처럼 복원</b>됩니다.
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>

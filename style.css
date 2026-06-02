@@ -1,0 +1,556 @@
+body {
+    font-family: sans-serif;
+    padding: 20px;
+    max-width: 750px;
+    margin: 0 auto;
+    background-color: #f0f4f8;
+    color: #333;
+}
+
+/* 💡 [개선안 2] 상단 문서 내비게이션 바 전용 스타일 */
+.doc-nav-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+    background: #2c3e50;
+    padding: 8px 12px;
+    border-radius: 8px;
+}
+
+.doc-tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    flex-grow: 1;
+    scrollbar-width: none;
+}
+
+.doc-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.doc-tab {
+    background: #34495e;
+    color: #bdc3c7;
+    padding: 6px 14px;
+    border-radius: 4px;
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    transition: 0.2s;
+}
+
+.doc-tab:hover {
+    background: #455a64;
+    color: #fff;
+}
+
+.doc-tab.active {
+    background: #1abc9c;
+    color: white;
+    font-weight: bold;
+}
+
+.doc-tab .close-btn {
+    font-weight: bold;
+    color: #e74c3c;
+    cursor: pointer;
+    border: none;
+    background: none;
+    padding: 0 2px;
+    font-size: 14px;
+    line-height: 1;
+}
+
+.doc-tab .close-btn:hover {
+    color: #c0392b;
+}
+
+.add-doc-btn {
+    background: #16a085;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    font-size: 13px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.add-doc-btn:hover {
+    filter: brightness(110%);
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    margin-bottom: 20px;
+}
+
+.tab-nav {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #dee2e6;
+    padding-bottom: 1px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.tab-nav::-webkit-scrollbar {
+    display: none;
+}
+
+.tab-btn {
+    background: #e9ecef;
+    color: #6c757d;
+    border: 1px solid #dee2e6;
+    border-bottom: none;
+    padding: 12px 18px;
+    border-radius: 8px 8px 0 0;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 15px;
+    transition: 0.2s;
+    white-space: nowrap;
+}
+
+.tab-btn:hover {
+    background: #dee2e6;
+    color: #333;
+    transform: none;
+}
+
+.tab-btn.active {
+    background: #007bff;
+    color: white;
+    border-color: #007bff;
+}
+
+.tab-content {
+    display: none;
+    animation: fadeIn 0.3s;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.input-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+}
+
+input[type="text"],
+input[type="number"],
+select {
+    padding: 12px;
+    font-size: 15px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+input[type="text"] {
+    flex-grow: 1;
+    min-width: 200px;
+}
+
+input[type="text"].matrix-input {
+    width: 140px;
+    flex-grow: 0;
+}
+
+button {
+    padding: 12px 18px;
+    font-size: 15px;
+    font-weight: bold;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    filter: brightness(90%);
+    transform: translateY(-1px);
+}
+
+.keypad {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(55px, 1fr));
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.key-btn {
+    padding: 8px;
+    font-size: 14px;
+    background-color: #e9ecef;
+    color: #333;
+    border: 1px solid #ced4da;
+    font-weight: normal;
+}
+
+.key-btn:hover {
+    background-color: #dee2e6;
+    transform: none;
+}
+
+.key-btn.operator {
+    background-color: #ffc107;
+    color: #000;
+    border-color: #ffc107;
+}
+
+.mode-btn {
+    background-color: #6c757d;
+    color: white;
+    border-color: #6c757d;
+    font-weight: bold;
+}
+
+.math-display {
+    min-height: 60px;
+    padding: 15px;
+    margin-bottom: 15px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    border: 1px dashed #ced4da;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2em;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+th,
+td {
+    border: 1px solid #e9ecef;
+    padding: 12px;
+    text-align: center;
+    word-break: break-all;
+}
+
+th {
+    background-color: #f1f3f5;
+    font-weight: 600;
+}
+
+.btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.btn-group button {
+    flex: 1 1 130px;
+    padding: 12px 5px;
+    word-break: keep-all;
+}
+
+.export-btn {
+    background-color: #28a745;
+    flex: 1;
+}
+
+.excel-btn {
+    background-color: #17a2b8;
+    flex: 1;
+}
+
+#matrixGridContainer table {
+    box-shadow: none;
+    border: none;
+}
+
+#matrixGridContainer td {
+    border: none;
+    padding: 4px;
+}
+
+.history-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    max-height: 350px;
+    overflow-y: auto;
+    border: 1px solid #e9ecef;
+    border-radius: 6px;
+}
+
+.history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    border-bottom: 1px solid #e9ecef;
+    cursor: pointer;
+    transition: background 0.2s;
+    background: #fff;
+}
+
+.history-item:last-child {
+    border-bottom: none;
+}
+
+.history-item:hover {
+    background-color: #f1f3f5;
+}
+
+.history-formula {
+    font-weight: bold;
+    color: #333;
+    font-family: monospace;
+    font-size: 1.05em;
+}
+
+.history-vars {
+    font-size: 0.85em;
+    color: #6c757d;
+    margin-left: 8px;
+}
+
+.history-result {
+    font-weight: bold;
+    color: #007bff;
+    font-family: monospace;
+}
+
+/* 이름 변경 버튼 스타일 */
+.rename-doc-btn {
+    background: #3498db;
+    /* 깔끔한 파란색 톤 */
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    font-size: 13px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.rename-doc-btn:hover {
+    filter: brightness(110%);
+}
+
+/* --- 고급 기호 연산 UI 전체 컨테이너 --- */
+.advanced-math-container {
+    margin-top: 20px;
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+/* --- 서브 탭 내비게이션 영역 --- */
+.sub-tab-nav {
+    display: flex;
+    width: 100%;
+    background: #e9ecef;
+    border-bottom: 1px solid #dee2e6;
+}
+
+/* 기존 전역 button 스타일을 강제로 덮어쓰기 위해 컨테이너 명시도 추가 */
+.advanced-math-container button.sub-tab-btn {
+    flex: 1;
+    background-color: transparent;
+    color: #495057;
+    border: none;
+    padding: 12px 5px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 0;
+    transition: background 0.2s;
+    margin: 0;
+}
+
+.advanced-math-container button.sub-tab-btn:hover {
+    background-color: #dee2e6;
+    transform: none;
+}
+
+.advanced-math-container button.sub-tab-btn.active {
+    background-color: #fff;
+    color: #007bff;
+    border-bottom: 3px solid #007bff;
+}
+
+/* --- 액션 바 영역 --- */
+.math-action-bar {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 10px;
+    padding: 15px;
+    background: #fff;
+}
+
+select.math-select {
+    flex: 2;
+    padding: 10px;
+    font-size: 15px;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    font-weight: bold;
+    color: #333;
+    min-width: 150px;
+    height: 44px;
+}
+
+.advanced-math-container button.execute-btn {
+    flex: 1;
+    background-color: #007bff;
+    color: white;
+    font-size: 15px;
+    padding: 10px;
+    margin: 0;
+    height: 44px;
+    white-space: nowrap;
+}
+
+/* 💡 키패드 2단 스위칭을 위한 노출/숨김 규칙 정의 */
+.key-btn .primary {
+    display: inline-block;
+}
+
+/* 기본 상태에서는 Shift 기능을 숨겨둠 */
+.key-btn .secondary {
+    display: none;
+    color: #e67e22;
+    /* 기능 전치 상태는 세련된 오렌지 색상으로 시인성 확보 */
+    font-weight: bold;
+}
+
+/* 컨테이너에 shift-active 클래스가 붙으면 칠판을 교체하듯 글자 스위칭 */
+.keypad.shift-active .key-btn .primary {
+    display: none;
+}
+
+.keypad.shift-active .key-btn .secondary {
+    display: inline-block;
+}
+
+/* Shift 버튼 자체가 눌렸을 때 가해지는 약한 트랜지션 효과 */
+.shift-toggle-btn {
+    transition: all 0.2s ease-in-out;
+}
+
+@media (max-width: 600px) {
+
+    /* 1. 메인 입력창 그룹 세로 배치 */
+    .input-group,
+    .math-action-bar,
+    #matrixApplyGroup {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    /* 🚨 픽스: 모든 버튼이 늘어나는 현상 방지! 
+       특정 클래스가 없는 메인 입력창, 셀렉트박스, 버튼만 100%로 확장합니다. */
+    .input-group input[type="text"],
+    .input-group textarea,
+    .input-group select,
+    .input-group button:not(.key-btn),
+    .math-action-bar select,
+    .math-action-bar button,
+    #matrixApplyGroup select,
+    #matrixApplyGroup button,
+    .btn-group button {
+        width: 100% !important;
+        max-width: none !important;
+        margin-left: 0 !important;
+        margin-bottom: 5px;
+        /* 세로 정렬 시 답답하지 않게 여백 추가 */
+    }
+
+    /* 2. 상단 메인 탭 그리드 배열 (2열로 예쁘게 줄바꿈) */
+    .tab-nav {
+        flex-wrap: wrap;
+    }
+
+    .tab-btn {
+        flex: 1 1 45%;
+        font-size: 13px;
+        padding: 10px 5px;
+        width: auto !important;
+        /* 강제 100% 방지 */
+    }
+
+    /* 3. 하단 서브 탭 (대수, 미적분 등 - 2열 배치) */
+    .sub-tab-nav {
+        flex-wrap: wrap;
+    }
+
+    .advanced-math-container button.sub-tab-btn {
+        flex: 1 1 45%;
+        width: auto !important;
+    }
+
+    /* 4. 공학용 키패드 (모바일 화면에 맞춰 버튼 크기 최적화) */
+    .keypad {
+        grid-template-columns: repeat(auto-fill, minmax(45px, 1fr));
+    }
+
+    /* 5. 엑셀 매핑 설정 창 등 가로 레이아웃 세로 정렬 */
+    #mappingFields div {
+        flex-direction: column;
+        align-items: stretch !important;
+    }
+
+    #mappingFields select {
+        width: 100% !important;
+    }
+
+    /* 6. 그래프 탭 내부 레이아웃 겹침 방지 */
+    #graphTab .input-group>div>div {
+        flex-direction: column;
+        align-items: stretch !important;
+    }
+
+    #graphTab input[type="number"],
+    #graphTab select,
+    #graphTab button {
+        width: 100% !important;
+        margin-left: 0 !important;
+        margin-bottom: 5px;
+    }
+}
